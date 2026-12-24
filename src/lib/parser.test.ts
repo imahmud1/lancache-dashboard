@@ -109,6 +109,16 @@ describe("extractGameId", () => {
 
   it("falls back to the blizzard /tpr/ path when no host matches", () => {
     expect(extractGameId("blizzard", "/tpr/wow/data/xx")).toBe("wow");
+    expect(extractGameId("blizzard", "/tpr/Hero-Live-a/data/xx", "level3.blizzard.com")).toBe("hero-live-a");
+  });
+
+  it("ignores blizzard regional hosts and uses the path", () => {
+    expect(extractGameId("blizzard", "/tpr/wow/data/xx", "us.cdn.blizzard.com")).toBe("wow");
+    expect(extractGameId("blizzard", "/tpr/fenris/data/xx", "EU.cdn.blizzard.com")).toBe("fenris");
+  });
+
+  it("does not take a product from the shared blizzard configs folder", () => {
+    expect(extractGameId("blizzard", "/tpr/configs/data/xx", "us.cdn.blizzard.com")).toBeNull();
   });
 
   it("extracts the epic artifact name from the build path", () => {

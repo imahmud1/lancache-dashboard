@@ -115,8 +115,7 @@ function ingestLine(line: string) {
       imageUrl = r.imageUrl;
     }
   } else if (entry.service === "blizzard") {
-    const hostMatch = entry.upstreamHost.match(/^([a-z0-9_]+?)(?:-assets)?\.cdn\.blizzard\.com$/i);
-    const productCode = hostMatch ? hostMatch[1] : null;
+    const productCode = extractGameId(entry.service, entry.path, entry.upstreamHost);
     if (productCode) {
       gameName = resolveBattleNetGame(productCode) || productCode;
       imageUrl = getBattleNetImageUrl(productCode) || undefined;
