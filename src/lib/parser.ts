@@ -1,4 +1,5 @@
 import { getDb } from "./db";
+import { extractBattleNetProduct } from "./battlenet-resolver";
 import fs from "fs";
 import { StringDecoder } from "string_decoder";
 
@@ -69,16 +70,8 @@ export function extractGameId(service: string, requestPath: string, upstreamHost
       const steamMatch = requestPath.match(/\/depot\/(\d+)\//);
       return steamMatch ? steamMatch[1] : null;
 
-    case "blizzard": {
-      // Battle.net: product from upstream host (cod-assets.cdn.blizzard.com → "cod")
-      // or /tpr/{product}/ path structure
-      if (upstreamHost) {
-        const hostMatch = upstreamHost.match(/^([a-z0-9_]+?)(?:-assets)?\.cdn\.blizzard\.com$/i);
-        if (hostMatch) return hostMatch[1].toLowerCase();
-      }
-      const bnetPathMatch = requestPath.match(/\/tpr\/(\w+)\//);
-      return bnetPathMatch ? bnetPathMatch[1] : null;
-    }
+    case "blizzard":
+      return extractBattleNetProduct(requestPath, upstreamHost ?? "");
 
     case "epicgames": {
       // Epic download paths look like /Builds/{ArtifactName}/CloudDir/...

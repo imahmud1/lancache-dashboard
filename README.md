@@ -247,7 +247,7 @@ The access log only contains Steam **depot IDs** (e.g. `/depot/2347771/chunk/...
 
 Instead of logging in, this dashboard uses a **pre-built depot → app mapping** published by the [lancache-manager](https://github.com/regix1/lancache-manager) project. On first run it downloads [`pics_depot_mappings.json`](https://github.com/regix1/lancache-pics) (~100MB, ~244k mappings, refreshed daily) and caches it locally. Depot resolution is then an instant, accurate local lookup — game names and cover images included. For depots not yet in the snapshot (brand-new releases), it falls back to the public Steam store API.
 
-**Battle.net** games are resolved using TACT product codes embedded in CDN hostnames (e.g. `cod-assets.cdn.blizzard.com` → Call of Duty). The product list is based on [tpill90/battlenet-lancache-prefill](https://github.com/tpill90/battlenet-lancache-prefill).
+**Battle.net** games are resolved from product hostnames (e.g. `cod-assets.cdn.blizzard.com` → Call of Duty) or, on regional hosts such as `us.cdn.blizzard.com`, from the folder in the download path (e.g. `/tpr/fenris/...` → Diablo 4). The product list is based on [tpill90/battlenet-lancache-prefill](https://github.com/tpill90/battlenet-lancache-prefill).
 
 **Epic Games** titles are named from the build artifact in the download path (e.g. `/Builds/Fortnite/...` → *Fortnite*). Epic has no public artifact → artwork mapping, so there's no cover art by default.
 
@@ -265,7 +265,7 @@ For anything the built-in resolvers miss (Battle.net titles without a Steam vers
 }
 ```
 
-Keys are `<service>:<gameId>` (case-insensitive). The game ID is the Steam depot, the Battle.net product code, or the Epic artifact name. Either field is optional. Images must be `http(s)` URLs and are loaded by each viewer's browser. The file is re-read automatically when it changes, so you don't need to restart. Overrides apply to Cached Games and Live Downloads.
+Keys are `<service>:<gameId>` (case-insensitive). The game ID is the Steam depot, the Battle.net product code or CDN folder, or the Epic artifact name. Either field is optional. Images must be `http(s)` URLs and are loaded by each viewer's browser. The file is re-read automatically when it changes, so you don't need to restart. Overrides apply to Cached Games and Live Downloads.
 
 ---
 

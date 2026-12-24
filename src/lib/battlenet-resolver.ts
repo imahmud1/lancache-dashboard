@@ -46,22 +46,33 @@ const PRODUCTS: Record<string, BNetGame> = {
   sc2: { name: "Starcraft 2" },
   hs: { name: "Hearthstone" },
 
+  // CDN folders that differ from the product code (/tpr/<folder>/), as listed by
+  // http://us.patch.battle.net:1119/<product>/cdns
+  diablo3: { name: "Diablo 3" },
+  "hero-live-a": { name: "Heroes of the Storm" },
+  sc1live: { name: "Starcraft Remastered" },
+  "w1r-live": { name: "Warcraft 1: Remastered" },
+  "w2r-live": { name: "Warcraft 2: Remastered" },
+  b04: { name: "Call of Duty: Black Ops 4" },
+  wallaby: { name: "Crash Bandicoot 4", steamAppId: 1378990 },
+  bnt001: { name: "Battle.net Launcher" },
+  bnt002: { name: "Battle.net Launcher" },
+
   // Launcher / infrastructure (not games, but named so they don't show as "Unknown")
   catalogs: { name: "Battle.net Launcher" },
-  kr: { name: "Battle.net (Korea)" },
 };
 
 /**
  * Extract a Battle.net product identifier from log data.
  */
 export function extractBattleNetProduct(requestPath: string, upstreamHost: string): string | null {
-  const hostMatch = upstreamHost.match(/^([a-z0-9_]+?)(?:-assets)?\.cdn\.blizzard\.com$/i);
-  if (hostMatch) return hostMatch[1].toLowerCase();
+  const host = upstreamHost.match(/^([a-z0-9_]+?)(?:-assets)?\.cdn\.blizzard\.com$/i)?.[1].toLowerCase();
+  // us.cdn.blizzard.com and friends are regional mirrors that serve every product.
+  if (host && !/^(us|eu|kr|tw|cn)$/.test(host)) return host;
 
-  const pathMatch = requestPath.match(/^\/tpr\/([a-z0-9_]+)\//i);
-  if (pathMatch) return pathMatch[1].toLowerCase();
-
-  return null;
+  // /tpr/configs/ is shared by all products, so it names none of them.
+  const dir = requestPath.match(/\/tpr\/([\w-]+)\//)?.[1].toLowerCase();
+  return dir && dir !== "configs" ? dir : null;
 }
 
 /**
